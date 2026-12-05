@@ -2,12 +2,14 @@ using FastEndpoints;
 using PortifyAPI.Features.Shared.Cache;
 using PortifyAPI.Features.Shared.Mapper;
 using PortifyAPI.Features.Shared.Mediator;
+using PortifyAPI.Features.Shared.OpenTelemetry;
 using PortifyAPI.Infrastructure.Trading212;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
+builder.AddOpenTelemetryDefaults();
 
 builder.Services.AddFastEndpoints();
 builder.Services.Configure<Trading212ClientOptions>(
@@ -18,8 +20,8 @@ builder.Services.Configure<CacheSettings>(
 
 builder.Services.RegisterMediator();
 builder.Services.AddScoped<ITrading212Client, Trading212Client>();
-builder.Services.AddScoped<ICache, MemoryCache>();
 
+builder.Services.RegisterCaches(builder.Configuration);
 builder.Services.RegisterMappings();
 
 Log.Logger = new LoggerConfiguration()

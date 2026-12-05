@@ -5,25 +5,25 @@ namespace PortifyAPI.Features.Shared.Cache;
 
 public interface ICache
 {
-    T? Get<T>(string key) where T : class;
-    void Set<T>(string key, T value, TimeSpan? absoluteExpirationRelativeToNow = null) where T : class;
+    Task<T?> Get<T>(string key) where T : class;
+    Task Set<T>(string key, T value, TimeSpan? absoluteExpirationRelativeToNow = null) where T : class;
 }
 
 public class MemoryCache(IMemoryCache cache, ILogger<MemoryCache> logger, IOptions<CacheSettings> cacheSettings) : ICache
 {
-    public T? Get<T>(string key) where T : class
+    public Task<T?> Get<T>(string key) where T : class
     {
-        if (cache.TryGetValue(key, out T value))
+        if (cache.TryGetValue(key, out T? value))
         {
             logger.LogDebug("Cache hit for key: {Key}", key);
-            return value;
+            return Task.FromResult(value);
         }
 
         logger.LogDebug("Cache miss for key: {Key}", key);
-        return null;
+        return Task.FromResult<T?>(null);
     }
 
-    public void Set<T>(string key, T value, TimeSpan? absoluteExpirationRelativeToNow = null) where T : class
+    public Task Set<T>(string key, T value, TimeSpan? absoluteExpirationRelativeToNow = null) where T : class
     {
         var options = new MemoryCacheEntryOptions
         {
@@ -32,5 +32,6 @@ public class MemoryCache(IMemoryCache cache, ILogger<MemoryCache> logger, IOptio
 
         cache.Set(key, value, options);
         logger.LogDebug("Value cached for key: {Key} with expiration: {Expiration}", key, options.AbsoluteExpirationRelativeToNow);
+        return Task.CompletedTask;
     }
 }

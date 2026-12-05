@@ -26,7 +26,6 @@ public class Trading212Client : ITrading212Client
     public Trading212Client(IOptions<Trading212ClientOptions> options, ICache cache)
     {
         _cache = cache;
-
         var encodedCredentials = Encoding.UTF8.GetBytes($"{options.Value.Username}:{options.Value.Password}");
         var base64 = Convert.ToBase64String(encodedCredentials);
 
@@ -40,8 +39,9 @@ public class Trading212Client : ITrading212Client
 
     public async Task<IEnumerable<Position>> GetPositionsAsync(CancellationToken ct = default)
     {
-        var cachedPositions = _cache.Get<List<Position>>("positions");
-        if (cachedPositions != null)
+        var cachedPositions = await _cache.Get<List<Position>>("positions");
+
+        if (cachedPositions is not null)
         {
             return cachedPositions;
         }
@@ -52,7 +52,8 @@ public class Trading212Client : ITrading212Client
         var content = await response.Content.ReadAsStringAsync(ct);
         var positions = JsonSerializer.Deserialize<List<Position>>(
             content, options: new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
-        _cache.Set("positions", positions);
+
+        await _cache.Set("positions", positions);
 
         return positions;
     }
@@ -69,8 +70,9 @@ public class Trading212Client : ITrading212Client
 
     public async Task<IEnumerable<Pie>> GetPiesAsync(CancellationToken ct = default)
     {
-        var cachedPies = _cache.Get<List<Pie>>("pies");
-        if (cachedPies != null)
+        var cachedPies = await _cache.Get<List<Pie>>("pies");
+
+        if (cachedPies is not null)
         {
             return cachedPies;
         }
@@ -82,16 +84,16 @@ public class Trading212Client : ITrading212Client
         var pies = JsonSerializer.Deserialize<List<Pie>>(
             content, options: new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<Pie>();
 
-        _cache.Set("pies", pies);
+        await _cache.Set("pies", pies);
 
         return pies;
     }
 
     public async Task<PieDetails> GetPieByIdAsync(int id, CancellationToken ct = default)
     {
-        var cachedPie = _cache.Get<PieDetails>($"pie_{id}");
+        var cachedPie = await _cache.Get<PieDetails>($"pie_{id}");
 
-        if (cachedPie != null)
+        if (cachedPie is not null)
         {
             return cachedPie;
         }
@@ -103,7 +105,7 @@ public class Trading212Client : ITrading212Client
         var pieSummary = JsonSerializer.Deserialize<PieDetails>(
             content, options: new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new PieDetails();
 
-        _cache.Set($"pie_{id}", pieSummary);
+        await _cache.Set($"pie_{id}", pieSummary);
 
         return pieSummary;
     }
