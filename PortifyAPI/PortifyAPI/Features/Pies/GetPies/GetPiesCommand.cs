@@ -16,7 +16,7 @@ public class GetPiesHandler(ITrading212Client trading212Client, ILogger<GetPiesH
     {
         try
         {
-            var cachedPies = cache.Get<IEnumerable<PieSummaryDto>>("piesSummary");
+            var cachedPies = await cache.Get<IEnumerable<PieSummaryDto>>("piesSummary");
             if (cachedPies != null)
             {
                 logger.LogDebug("Returning cached pies");
@@ -54,7 +54,7 @@ public class GetPiesHandler(ITrading212Client trading212Client, ILogger<GetPiesH
             var mappedPieSummaries = mapper.Map<IEnumerable<PiePosition>, IEnumerable<PieSummaryDto>>(pieSummaries);
 
             logger.LogDebug("Successfully retrieved pies");
-            cache.Set("piesSummary", mappedPieSummaries);
+            await cache.Set("piesSummary", mappedPieSummaries);
 
             return Result<IEnumerable<PieSummaryDto>>.Ok(mappedPieSummaries);
         }
